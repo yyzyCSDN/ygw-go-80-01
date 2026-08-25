@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登机桥对接控制台</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem;color:#1f2937}
+h1{font-size:1.4rem}
+table{border-collapse:collapse;margin-top:1rem;width:100%;max-width:760px}
+th,td{border:1px solid #d1d5db;padding:.5rem .75rem;text-align:left}
+th{background:#f3f4f6}
+button{margin-right:.5rem;padding:.4rem .8rem;cursor:pointer}
+.bar{width:0;height:12px;background:#2563eb;border-radius:2px;transition:width .3s}
+</style>
+</head>
+<body>
+<h1>登机桥对接控制台</h1>
+<p>桥体状态、舱门高度匹配与安全联锁实时展示。</p>
+<table id="bridges">
+<thead><tr><th>桥体</th><th>状态</th><th>机型</th><th>高度</th><th>接管</th></tr></thead>
+<tbody></tbody>
+</table>
+<div style="margin-top:1rem">
+<button id="refresh">刷新</button>
+</div>
+<script>
+async function load(){
+  const r=await fetch('/api/v1/bridges');
+  const data=await r.json();
+  const tb=document.querySelector('#bridges tbody');
+  tb.innerHTML='';
+  for(const b of data.bridges||[]){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+b.id+'</td><td>'+b.state+'</td><td>'+b.aircraft+'</td><td>'+b.height+'</td><td>'+(b.remote?'遥控':'就地')+'</td>';
+    tb.appendChild(tr);
+  }
+}
+document.querySelector('#refresh').onclick=load;
+load();
+</script>
+</body>
+</html>
