@@ -17,6 +17,7 @@ func (s *Service) Lift(ctx context.Context, id model.BridgeID, target model.Door
 	}
 	s.updateState(id, model.BridgeLifting)
 	if err := s.waitPosition(ctx, id, target); err != nil {
+		s.updateState(id, model.BridgeParked)
 		return err
 	}
 	s.applyHeight(id, target)
