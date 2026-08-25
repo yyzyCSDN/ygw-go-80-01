@@ -69,6 +69,14 @@ func (s *Service) Remeasure(bridgeID model.BridgeID, aircraft model.AircraftType
 }
 
 func (s *Service) rebuildDockPlan(bridgeID model.BridgeID, height model.DoorHeight) {
+	// Remeasure 改变了舱门高度，旧对接序列已失效，必须用新高度重建，
+	// 否则桥体仍按旧序列伸缩导致对接错位。
+	if height <= 0 {
+		delete(s.plans, bridgeID)
+		s.states[bridgeID] = model.MatchMismatch
+		return
+	}
+	s.plans[bridgeID] = buildDockPlan(bridgeID, height)
 	s.states[bridgeID] = model.MatchMatched
 }
 

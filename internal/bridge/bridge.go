@@ -257,12 +257,14 @@ func (s *Service) SyncPlan(id model.BridgeID) error {
 	if s.plansSrc == nil {
 		return nil
 	}
-	if _, exists := s.plans[id]; exists {
-		return nil
-	}
 	plan, ok := s.plansSrc.PlanFor(id)
 	if !ok {
-		return model.ErrBridgeNotFound
+		// 舱门高度重匹配后旧序列失效，应清除已缓存的旧序列，
+		// 避免桥体仍按旧序列伸缩导致对接错位。
+		s.mu.Lock()
+		delete(s.plans, id)
+		s.mu.Unlock()
+		return nil
 	}
 	s.mu.Lock()
 	s.plans[id] = plan
