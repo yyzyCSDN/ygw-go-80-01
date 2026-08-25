@@ -306,6 +306,14 @@ func (s *Service) SetMode(id model.BridgeID, mode model.ControlMode) error {
 	if !mode.Valid() {
 		return model.ErrInvalidState
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	bridge, ok := s.bridges[id]
+	if !ok {
+		return model.ErrBridgeNotFound
+	}
+	bridge.Mode = mode
+	bridge.UpdatedAt = s.now().UTC()
 	return nil
 }
 

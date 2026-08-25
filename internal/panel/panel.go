@@ -30,7 +30,7 @@ func (s *Service) Takeover(id model.BridgeID) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.modes[id] = model.ControlRemote
-	return nil
+	return s.bridges.SetMode(id, model.ControlRemote)
 }
 
 func (s *Service) Release(id model.BridgeID) error {
